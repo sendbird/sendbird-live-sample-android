@@ -14,6 +14,12 @@ To see the video live event sample, open the `live-video-sample` project.
 ### Audio Live
 To see the audio-only live event sample, open the `live-audio-sample` project. 
 
+### Run with your own Sendbird application
+
+Enter your application ID and a user ID on the sign-in screen. If the user has an access token, enter it too.
+
+To sign in without an access token, go to **Settings > Application > Security** of your **test application** in the [Sendbird Dashboard](https://dashboard.sendbird.com) and set **Access token permission** to **Read & Write**. Use this setting for testing only. Before you launch your app, set it to **Deny login** and [authenticate users with a token](https://sendbird.com/docs/security/documentation/app/user-authentication).
+
 --- 
 
 To learn more about Sendbird Live, please visit our [docs page](https://sendbird.com/docs/live/sdk/v1/android/getting-started/start-your-first-live). 
