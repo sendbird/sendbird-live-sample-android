@@ -30,19 +30,13 @@ class PrefManager(context: Context) {
             }
         }
 
-    var accessToken: String?
-        get() = preferences.getString(PREF_KEY_ACCESS_TOKEN, null)
-        set(value) {
-            if (value == null) {
-                preferences.edit().remove(PREF_KEY_ACCESS_TOKEN).apply()
-            } else {
-                preferences.edit().putString(PREF_KEY_ACCESS_TOKEN, value).apply()
-            }
-        }
+    init {
+        // Remove the access token that an earlier version of this sample saved.
+        preferences.edit().remove(PREF_KEY_ACCESS_TOKEN).apply()
+    }
 
     fun removeAll() {
         appId = null
         userId = null
-        accessToken = null
     }
 }

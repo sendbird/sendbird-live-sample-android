@@ -25,18 +25,18 @@ class BaseApplication : Application() {
         prefManager = PrefManager(applicationContext)
         val appId = prefManager.appId
         val userId = prefManager.userId
-        val accessToken = prefManager.accessToken
         if (appId == null || userId == null) {
             _initResultLiveData.changeValue(Event(false))
             return
         }
-        initSendbirdSDK(appId, userId, accessToken)
+        initSendbirdSDK(appId, userId)
     }
 
-    private fun initSendbirdSDK(appId: String, userId: String, accessToken: String?) {
+    private fun initSendbirdSDK(appId: String, userId: String) {
         SendbirdUIKit.init(object : SendbirdUIKitAdapter {
             override fun getAppId() = appId
-            override fun getAccessToken() = accessToken
+            // The access token is never saved. The user enters it on the sign-in screen.
+            override fun getAccessToken(): String? = null
             override fun getUserInfo() = object : UserInfo {
                 override fun getUserId(): String = userId
                 override fun getNickname(): String? = null

@@ -40,13 +40,13 @@ class SplashActivity : AppCompatActivity() {
     private fun autoAuthenticate(callback: (Boolean, String?) -> Unit) {
         val appId = prefManager.appId
         val userId = prefManager.userId
-        val accessToken = prefManager.accessToken
         if (appId == null || userId == null) {
             callback.invoke(false, null)
             return
         }
 
-        val params = AuthenticateParams(userId, accessToken)
+        // The access token is not saved, so this fails for a user who needs a token. The user then signs in again.
+        val params = AuthenticateParams(userId, accessToken = null)
         SendbirdLive.authenticate(params) { user, e ->
             if (e != null || user == null) {
                 callback.invoke(false, "${e?.message}")

@@ -3,7 +3,7 @@
 
     <string name="application_id">Application ID</string>
     <string name="user_id">User ID</string>
-    <string name="access_token_optional">Access token (optional)</string>
+    <string name="access_token_optional">Access token</string>
     <string name="sign_in">Sign in</string>
     <string name="sdk">SDK</string>
     <string name="live_events">Live events</string>
