@@ -7,7 +7,6 @@ import com.sendbird.live.AuthenticateParams
 import com.sendbird.live.SendbirdLive
 import com.sendbird.live.audioliveeventsample.BaseApplication
 import com.sendbird.live.audioliveeventsample.databinding.ActivitySplashBinding
-import com.sendbird.live.audioliveeventsample.util.EventObserver
 import com.sendbird.live.audioliveeventsample.util.PrefManager
 import com.sendbird.live.audioliveeventsample.util.showToast
 
@@ -21,8 +20,9 @@ class SplashActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         prefManager = PrefManager(this)
-        (application as BaseApplication).initResultLiveData.observe(this, EventObserver {
-            if (it) {
+        (application as BaseApplication).initResultLiveData.observe(this) { event ->
+            // The app can be opened again while it is still running, so the result is used more than once.
+            if (event.peekContent()) {
                 autoAuthenticate { isSucceed, e ->
                     if (e != null) showToast(e)
                     val intent = if (isSucceed) Intent(this, MainActivity::class.java) else Intent(this, SignInManuallyActivity::class.java)
@@ -34,10 +34,15 @@ class SplashActivity : AppCompatActivity() {
                 startActivity(intent)
                 finish()
             }
-        })
+        }
     }
 
     private fun autoAuthenticate(callback: (Boolean, String?) -> Unit) {
+        if (SendbirdLive.currentUser != null) {
+            callback.invoke(true, null)
+            return
+        }
+
         val appId = prefManager.appId
         val userId = prefManager.userId
         if (appId == null || userId == null) {
@@ -45,8 +50,7 @@ class SplashActivity : AppCompatActivity() {
             return
         }
 
-        // The access token is not saved, so this fails for a user who needs a token. The user then signs in again.
-        val params = AuthenticateParams(userId, accessToken = null)
+        val params = AuthenticateParams(userId, prefManager.accessToken)
         SendbirdLive.authenticate(params) { user, e ->
             if (e != null || user == null) {
                 callback.invoke(false, "${e?.message}")

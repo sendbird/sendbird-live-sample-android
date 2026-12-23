@@ -10,6 +10,7 @@ import com.sendbird.android.params.InitParams
 import com.sendbird.android.params.UserUpdateParams
 import com.sendbird.live.AuthenticateParams
 import com.sendbird.live.SendbirdLive
+import com.sendbird.live.uikit.sample.BaseApplication
 import com.sendbird.live.uikit.sample.R
 import com.sendbird.live.uikit.sample.databinding.ActivitySignInManuallyBinding
 import com.sendbird.live.uikit.sample.util.PrefManager
@@ -84,8 +85,7 @@ class SignInManuallyActivity : AppCompatActivity() {
         }
         initSendbirdSDK(appId, userId, accessToken) {
             if (it) {
-                // The access token is never saved on the device. In production, your app must get the token of the
-                // signed-in user from your own server, which issues it with the Platform API.
+                (application as BaseApplication).onSdkInitialized()
                 val params = AuthenticateParams(userId = userId, accessToken = accessToken).apply {
                 }
                 SendbirdLive.authenticate(params) auth@{ user, e ->
@@ -99,6 +99,7 @@ class SignInManuallyActivity : AppCompatActivity() {
                     }, null)
                     prefManager.appId = appId
                     prefManager.userId = userId
+                    prefManager.accessToken = accessToken
                     startActivity(Intent(this@SignInManuallyActivity, MainActivity::class.java))
                     finish()
                 }
