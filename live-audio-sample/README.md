@@ -10,9 +10,9 @@ This repository provides a working sample of audio-only live events using Sendbi
 
 Enter your application ID, a user ID, and the access token of the user on the sign-in screen.
 
-**Keep sign-in without a token off.** This is the default (**Settings > Application > Security > Access token permission > Deny login**). The sample signs in with a user ID and an access token. Create test users with an access token in a test application:
+**Keep sign-in without a token off.** This is the default (**Settings > Application > Security > Access token permission > Deny login**). The sample signs in with a user ID and an access token. Choose one method to create two users, `live-host` and `live-viewer`, in the same test application.
 
-- **With the dashboard**: open your test application in the [Sendbird Dashboard](https://dashboard.sendbird.com), go to **Users**, create a user, and issue an access token for the user.
+- **With the dashboard**: open your test application in the [Sendbird Dashboard](https://dashboard.sendbird.com), go to **Users**, create both users, and issue a separate access token for each.
 - **With the [Sendbird CLI](https://tools.docs.sendbird.com/readme/quickstart)** 0.7.0 or later: sign in, and then find the ID of your organization and of your test application. The email address of your Sendbird account must be verified. The CLI requires Node.js 22.23.4+ (22.x) or 24.22.1+ (24.x).
 
 ```bash
@@ -23,15 +23,22 @@ sendbird org list
 sendbird app list
 ```
 
-Replace `YOUR_ORG_ID` and `YOUR_APP_ID` in the next command. Make sure that `YOUR_APP_ID` is the ID of a test application, not a production application. The command saves the response, which contains the `access_token` of the new user, to a file. Delete the file when you no longer need it:
+Replace `YOUR_ORG_ID` and `YOUR_APP_ID` with the IDs of your organization and test application. Run one command per missing user. Each `--secret-output` path must point to a new file. Copy the `access_token` from each private file to the matching device and delete the files after testing.
 
 ```bash
-sendbird chat user create --org-id YOUR_ORG_ID --app-id YOUR_APP_ID --user-id USER_ID --nickname NICKNAME --issue-access-token true --secret-output ~/sendbird-test-user.json --yes
+sendbird chat user create --org-id YOUR_ORG_ID --app-id YOUR_APP_ID --user-id live-host --nickname live-host --issue-access-token true --secret-output ~/sendbird-live-host.json --yes
+sendbird chat user create --org-id YOUR_ORG_ID --app-id YOUR_APP_ID --user-id live-viewer --nickname live-viewer --issue-access-token true --secret-output ~/sendbird-live-viewer.json --yes
 ```
 
-Enter the user ID and the access token on the sign-in screen. The sample saves the token on the device and signs in automatically after the app restarts. Signing out deletes it.
+Sign in as `live-host` on one device and `live-viewer` on another using each user’s own token. The sample saves the token on the device and signs in automatically after the app restarts. Signing out deletes it.
 
 **In production, your app must get the token of the signed-in user from your own server**, which issues it with the Platform API, and get a new one when it expires. Never put a Platform API token in your app.
+
+### Try a live event
+
+1. On the host device, tap **Go live**, then **Start**. If prompted for permissions, grant them and reopen the event from the list if needed.
+2. On the second device, open the same sample, pull down to refresh the list, and tap the event. Check that you can hear the host.
+3. End the event on the host device. Reopen the sample and check that the event list loads without another sign-in.
 
 Before you launch your app, make sure that **Access token permission** is **Deny login**, and [authenticate users with a token](https://sendbird.com/docs/security/documentation/app/user-authentication).
 

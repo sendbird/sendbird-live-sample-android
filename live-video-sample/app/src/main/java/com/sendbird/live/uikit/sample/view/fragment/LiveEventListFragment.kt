@@ -6,7 +6,6 @@ import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.view.View
-import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.recyclerview.widget.RecyclerView
 import com.sendbird.live.LiveEvent
@@ -17,7 +16,6 @@ import com.sendbird.live.SendbirdLive
 import com.sendbird.live.uikit.sample.R
 import com.sendbird.live.uikit.sample.adapter.LiveEventListAdapter
 import com.sendbird.live.uikit.sample.databinding.FragmentLiveEventListBinding
-import com.sendbird.live.uikit.sample.util.INTENT_KEY_CREATED_LIVE_EVENT_ID
 import com.sendbird.live.uikit.sample.util.INTENT_KEY_LIVE_EVENT_ID
 import com.sendbird.live.uikit.sample.util.OnItemClickListener
 import com.sendbird.live.uikit.sample.util.areAnyPermissionsGranted
@@ -58,20 +56,17 @@ class LiveEventListFragment :
             )
         }
     }
-    private var createLiveEventResult : ActivityResultLauncher<Intent>? = null
+    private val createLiveEventResult = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            refreshLiveEvents()
+        }
+    }
     lateinit var adapter: LiveEventListAdapter
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        createLiveEventResult = registerForActivityResult(
-            ActivityResultContracts.StartActivityForResult()
-        ) { result ->
-            if (result.resultCode == Activity.RESULT_OK) {
-                val liveEventId = result.data?.getStringExtra(INTENT_KEY_CREATED_LIVE_EVENT_ID) ?: return@registerForActivityResult
-                val createdLiveEvent = SendbirdLive.getCachedLiveEvent(liveEventId) ?: return@registerForActivityResult
-                adapter.addItems(listOf(createdLiveEvent))
-            }
-        }
         initLiveEventListView()
         initHeaderView()
     }
@@ -84,7 +79,7 @@ class LiveEventListFragment :
 
     private fun createLiveEvent() {
         val intent = Intent(requireContext(), CreateLiveEventActivity::class.java)
-        startActivity(intent)
+        createLiveEventResult.launch(intent)
     }
 
     private fun initLiveEventListView() {
@@ -123,11 +118,13 @@ class LiveEventListFragment :
                 }
             }
         })
-        binding.srlLiveEvent.setOnRefreshListener {
-            liveEventListQuery = SendbirdLive.createLiveEventListQuery(params)
-            loadNext(true)
-        }
+        binding.srlLiveEvent.setOnRefreshListener { refreshLiveEvents() }
         loadNext()
+    }
+
+    private fun refreshLiveEvents() {
+        liveEventListQuery = SendbirdLive.createLiveEventListQuery(params)
+        loadNext(true)
     }
 
     private fun enterAsHost(liveEvent: LiveEvent) {
