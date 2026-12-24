@@ -69,6 +69,7 @@
 
     <string name="error_message_enter_the_app_id">Please enter the Application ID.</string>
     <string name="error_message_enter_the_user_id">Please enter the User ID.</string>
+    <string name="error_message_init_failed">Could not initialize the SDK. Check the application ID and try again.</string>
     <string name="error_message_sign_in">Sign in failed. Please check your information and try again.</string>
 
     <string name="error_message_ended_enter_dialog_description">Can\&#39;t enter an ended live event.</string>

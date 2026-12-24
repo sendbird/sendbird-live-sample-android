@@ -3,6 +3,7 @@ package com.sendbird.live.audioliveeventsample.view
 import android.content.Intent
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
+import com.sendbird.live.audioliveeventsample.R
 import com.sendbird.live.AuthenticateParams
 import com.sendbird.live.SendbirdLive
 import com.sendbird.live.audioliveeventsample.BaseApplication
@@ -53,10 +54,18 @@ class SplashActivity : AppCompatActivity() {
         val params = AuthenticateParams(userId, prefManager.accessToken)
         SendbirdLive.authenticate(params) { user, e ->
             if (e != null || user == null) {
-                callback.invoke(false, "${e?.message}")
+                if (e?.code in refusedCredentials) {
+                    prefManager.removeAll()
+                    callback(false, getString(R.string.error_message_sign_in))
+                } else {
+                    callback(false, e?.message ?: getString(R.string.error_message_sign_in))
+                }
                 return@authenticate
             }
             callback.invoke(true, null)
         }
     }
 }
+
+// Expired token, deactivated or missing user, invalid token, or revoked session.
+private val refusedCredentials = setOf(400109, 400300, 400301, 400302, 400310)

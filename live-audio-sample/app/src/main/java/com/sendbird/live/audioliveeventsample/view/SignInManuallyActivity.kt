@@ -89,21 +89,24 @@ class SignInManuallyActivity : AppCompatActivity() {
             return
         }
         initSendbirdSDK(appId, userId, accessToken) {
-            if (it) {
-                (application as BaseApplication).onSdkInitialized()
-                val params = AuthenticateParams(userId = userId, accessToken = accessToken)
-                SendbirdLive.authenticate(params) auth@ { user, e ->
-                    if (e != null || user == null) {
-                        showToast(e?.message ?: getString(R.string.error_message_sign_in))
-                        binding.btnSignIn.isEnabled = true
-                        return@auth
-                    }
-                    prefManager.appId = appId
-                    prefManager.userId = userId
-                    prefManager.accessToken = accessToken
-                    startActivity(Intent(this@SignInManuallyActivity, MainActivity::class.java))
-                    finish()
+            if (!it) {
+                showToast(R.string.error_message_init_failed)
+                binding.btnSignIn.isEnabled = true
+                return@initSendbirdSDK
+            }
+            (application as BaseApplication).onSdkInitialized()
+            val params = AuthenticateParams(userId = userId, accessToken = accessToken)
+            SendbirdLive.authenticate(params) auth@ { user, e ->
+                if (e != null || user == null) {
+                    showToast(e?.message ?: getString(R.string.error_message_sign_in))
+                    binding.btnSignIn.isEnabled = true
+                    return@auth
                 }
+                prefManager.appId = appId
+                prefManager.userId = userId
+                prefManager.accessToken = accessToken
+                startActivity(Intent(this@SignInManuallyActivity, MainActivity::class.java))
+                finish()
             }
         }
     }
