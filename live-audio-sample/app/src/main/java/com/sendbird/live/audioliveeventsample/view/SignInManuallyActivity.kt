@@ -7,6 +7,7 @@ import com.sendbird.android.exception.SendbirdException
 import com.sendbird.android.handler.InitResultHandler
 import com.sendbird.live.AuthenticateParams
 import com.sendbird.live.SendbirdLive
+import com.sendbird.live.audioliveeventsample.BaseApplication
 import com.sendbird.live.audioliveeventsample.R
 import com.sendbird.live.audioliveeventsample.databinding.ActivitySignInManuallyBinding
 import com.sendbird.live.audioliveeventsample.util.PrefManager
@@ -88,20 +89,24 @@ class SignInManuallyActivity : AppCompatActivity() {
             return
         }
         initSendbirdSDK(appId, userId, accessToken) {
-            if (it) {
-                val params = AuthenticateParams(userId = userId, accessToken = accessToken)
-                SendbirdLive.authenticate(params) auth@ { user, e ->
-                    if (e != null || user == null) {
-                        showToast(e?.message ?: getString(R.string.error_message_sign_in))
-                        binding.btnSignIn.isEnabled = true
-                        return@auth
-                    }
-                    prefManager.appId = appId
-                    prefManager.userId = userId
-                    prefManager.accessToken = accessToken
-                    startActivity(Intent(this@SignInManuallyActivity, MainActivity::class.java))
-                    finish()
+            if (!it) {
+                showToast(R.string.error_message_init_failed)
+                binding.btnSignIn.isEnabled = true
+                return@initSendbirdSDK
+            }
+            (application as BaseApplication).onSdkInitialized()
+            val params = AuthenticateParams(userId = userId, accessToken = accessToken)
+            SendbirdLive.authenticate(params) auth@ { user, e ->
+                if (e != null || user == null) {
+                    showToast(e?.message ?: getString(R.string.error_message_sign_in))
+                    binding.btnSignIn.isEnabled = true
+                    return@auth
                 }
+                prefManager.appId = appId
+                prefManager.userId = userId
+                prefManager.accessToken = accessToken
+                startActivity(Intent(this@SignInManuallyActivity, MainActivity::class.java))
+                finish()
             }
         }
     }

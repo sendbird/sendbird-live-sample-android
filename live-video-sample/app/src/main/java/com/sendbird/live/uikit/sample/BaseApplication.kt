@@ -31,6 +31,11 @@ class BaseApplication : Application() {
         initSendbirdSDK(appId)
     }
 
+    /** Call this when the SDK is initialized outside this class, that is, on the sign-in screen. */
+    fun onSdkInitialized() {
+        _initResultLiveData.changeValue(Event(true))
+    }
+
     private fun initSendbirdSDK(appId: String) {
         SendbirdChat.init(InitParams(appId, applicationContext, true), object : InitResultHandler {
             override fun onInitFailed(e: SendbirdException) {

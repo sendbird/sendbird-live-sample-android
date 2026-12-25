@@ -92,7 +92,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:inputType="text"
+            android:importantForAutofill="no"
+            android:inputType="textPassword"
+            android:saveEnabled="false"
             app:layout_constraintTop_toBottomOf="@+id/tvAccessToken" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>

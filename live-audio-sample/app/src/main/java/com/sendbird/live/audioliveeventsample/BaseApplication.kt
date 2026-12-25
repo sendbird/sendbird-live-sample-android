@@ -33,6 +33,11 @@ class BaseApplication : Application() {
         initSendbirdSDK(appId, userId, accessToken)
     }
 
+    /** Call this when the SDK is initialized outside this class, that is, on the sign-in screen. */
+    fun onSdkInitialized() {
+        _initResultLiveData.changeValue(Event(true))
+    }
+
     private fun initSendbirdSDK(appId: String, userId: String, accessToken: String?) {
         SendbirdUIKit.init(object : SendbirdUIKitAdapter {
             override fun getAppId() = appId
